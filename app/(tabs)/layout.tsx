@@ -10,7 +10,7 @@ export default async function TabsLayout({ children }: { children: React.ReactNo
   if (!user) redirect("/login");
   if (!profile) redirect("/join");
   return (
-    <div className="h-dvh flex flex-col overflow-hidden">
+    <div className="h-[var(--app-h,100dvh)] flex flex-col overflow-hidden">
       <main id="scroller" className="flex-1 overflow-y-auto overscroll-y-contain">
         <div className="max-w-lg mx-auto px-4 pt-[calc(env(safe-area-inset-top)+1.25rem)] pb-8">{children}</div>
       </main>
