@@ -1,4 +1,5 @@
 import Link from "next/link";
+import BackLink from "@/components/BackLink";
 import { notFound } from "next/navigation";
 import { getMe } from "@/lib/supabase/server";
 import { photoSrc, type RatingRow, type Restaurant } from "@/lib/data";
@@ -37,7 +38,7 @@ export default async function RestaurantPage({ params }: { params: Promise<{ id:
 
   return (
     <div className="space-y-4">
-      <Link href="/eat" className="text-sm text-neutral-400">← Eat</Link>
+      <BackLink href="/eat" label="Eat" />
       <div className="card overflow-hidden">
         {hero && (
           // eslint-disable-next-line @next/next/no-img-element

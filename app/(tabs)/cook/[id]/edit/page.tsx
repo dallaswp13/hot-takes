@@ -1,4 +1,5 @@
 import Link from "next/link";
+import BackLink from "@/components/BackLink";
 import { notFound, redirect } from "next/navigation";
 import { getMe } from "@/lib/supabase/server";
 import { signPhotos } from "@/lib/photos-server";
@@ -18,7 +19,7 @@ export default async function EditRecipe({ params }: { params: Promise<{ id: str
   const urls = await signPhotos(supabase, [recipe.photo_path]);
   return (
     <div className="space-y-4">
-      <Link href={`/cook/${id}`} className="text-sm text-neutral-400">← Back</Link>
+      <BackLink href={`/cook/${id}`} label="Back" />
       <h1 className="text-3xl font-black">Edit recipe</h1>
       <RecipeForm initial={recipe} photoUrl={recipe.photo_path ? urls.get(recipe.photo_path) : null} />
     </div>

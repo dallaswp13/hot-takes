@@ -1,10 +1,11 @@
 import Link from "next/link";
+import BackLink from "@/components/BackLink";
 import RecipeForm from "@/components/RecipeForm";
 
 export default function NewRecipe() {
   return (
     <div className="space-y-4">
-      <Link href="/cook" className="text-sm text-neutral-400">← Cook</Link>
+      <BackLink href="/cook" label="Cook" />
       <h1 className="text-3xl font-black">New recipe</h1>
       <RecipeForm />
     </div>

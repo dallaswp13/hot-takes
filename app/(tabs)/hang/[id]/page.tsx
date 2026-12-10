@@ -1,4 +1,5 @@
 import Link from "next/link";
+import BackLink from "@/components/BackLink";
 import { notFound } from "next/navigation";
 import { getMe } from "@/lib/supabase/server";
 import { loadHangs, fmtWhen } from "@/lib/hangs";
@@ -22,7 +23,7 @@ export default async function HangPage({ params }: { params: Promise<{ id: strin
   return (
     <div className="space-y-4">
       <LiveRefresh tables={["hangs", "hang_votes"]} />
-      <Link href="/home" className="text-sm text-neutral-400">← Home</Link>
+      <BackLink href="/home" label="Home" />
       <div>
         <p className="text-sm text-neutral-400">{names[hang.organizer_id] ?? "Someone"} {hang.organizer_id === user!.id ? "are" : "is"} planning</p>
         <h1 className="text-3xl font-black leading-tight"><Link href={`/r/${hang.restaurant_id}`}>{hang.restaurant_name}</Link></h1>

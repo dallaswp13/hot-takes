@@ -1,4 +1,5 @@
 import Link from "next/link";
+import BackLink from "@/components/BackLink";
 import { notFound } from "next/navigation";
 import { getMe } from "@/lib/supabase/server";
 import { signPhotos } from "@/lib/photos-server";
@@ -34,9 +35,9 @@ export default async function RecipePage({ params }: { params: Promise<{ id: str
 
   return (
     <div className="space-y-4">
-      <div className="flex justify-between text-sm">
-        <Link href="/cook" className="text-neutral-400">← Cook</Link>
-        {isAuthor && <Link href={`/cook/${id}/edit`} className="text-orange-400">Edit</Link>}
+      <div className="flex justify-between items-center">
+        <BackLink href="/cook" label="Cook" />
+        {isAuthor && <Link href={`/cook/${id}/edit`} className="inline-flex items-center min-h-11 px-4 rounded-full text-orange-400 font-semibold active:bg-neutral-800">Edit</Link>}
       </div>
 
       <div className="card overflow-hidden">
@@ -88,7 +89,7 @@ export default async function RecipePage({ params }: { params: Promise<{ id: str
           <ul className="space-y-4">
             {makes.map((m) => (
               <li key={m.id} className="space-y-2">
-                <div className="flex justify-between text-sm">
+                <div className="flex justify-between items-center">
                   <span className="font-semibold">{who(m.user_id)} <span className="text-neutral-500 font-normal">· {when(m.created_at)}</span></span>
                   <span className={m.verdict === "perfect" ? "text-green-400" : "text-yellow-300"}>{m.verdict === "perfect" ? "👌 Perfect" : "🔧 Needs work"}</span>
                 </div>

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import BackLink from "@/components/BackLink";
 import { notFound } from "next/navigation";
 import { getMe } from "@/lib/supabase/server";
 import NewHangForm from "./NewHangForm";
@@ -14,7 +15,7 @@ export default async function NewHang({ searchParams }: { searchParams: Promise<
   const { data: wants } = await supabase.from("want_to_go").select("user_id").eq("restaurant_id", r);
   return (
     <div className="space-y-4">
-      <Link href={`/r/${r}`} className="text-sm text-neutral-400">← {data.name}</Link>
+      <BackLink href={`/r/${r}`} label={data.name} />
       <h1 className="text-3xl font-black">Plan a hang</h1>
       <p className="text-neutral-400 text-sm">at <b className="text-white">{data.name}</b>{wants?.length ? ` · ${wants.length} want to go` : ""}. Pick 2–3 times and everyone marks what works.</p>
       <NewHangForm restaurantId={r} />
