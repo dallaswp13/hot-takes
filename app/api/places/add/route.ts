@@ -29,7 +29,8 @@ export async function POST(req: NextRequest) {
 
   const row = {
     google_place_id: p.id as string,
-    name: p.displayName?.text ?? "Unknown",
+    // Some listings put the city in the name ("Zarape', Long Beach, CA"); keep just the place name.
+    name: (p.displayName?.text ?? "Unknown").replace(/,\s*[A-Za-z .'-]+,\s*(CA|California)\s*$/i, "").trim(),
     address: p.formattedAddress ?? null,
     lat: p.location?.latitude ?? null,
     lng: p.location?.longitude ?? null,

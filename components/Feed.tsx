@@ -43,9 +43,9 @@ export default function Feed({ items, people }: { items: FeedItem[]; people: Rec
               {(many || i.links[0].tier || i.links[0].locked) && (
                 <div className="flex flex-wrap gap-x-3 gap-y-1 mt-1">
                   {i.links.map((l) => (
-                    <Link key={l.href} href={l.href} className="inline-flex items-center gap-1 text-neutral-300">
+                    <Link key={l.href} href={l.href} className="inline-flex items-center gap-1 text-neutral-300 max-w-full min-w-0">
                       {l.tier && <TierBadge tier={l.tier} size="sm" />}
-                      {many && <span>{l.label}</span>}
+                      {many && <span className="truncate">{l.label}</span>}
                       {l.hot && <span title="Hot take">🔥</span>}
                       {l.locked && <span className="text-xs text-neutral-500">🔒 rate it to see</span>}
                     </Link>
