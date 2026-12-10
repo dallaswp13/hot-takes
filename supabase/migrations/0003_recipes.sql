@@ -1,0 +1,2 @@
+-- Applied 2026-12-09: recipes, "I made this", comments, private photos bucket.
+-- See the live project for the exact SQL (migration 0003_recipes); policies: members read, people write only their own rows / own photo folder.

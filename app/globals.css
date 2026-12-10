@@ -1,0 +1,13 @@
+@import "tailwindcss";
+
+:root { color-scheme: dark; }
+html, body { background: #0b0b0c; color: #f4f4f5; }
+body { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; -webkit-tap-highlight-color: transparent; }
+
+@layer components {
+  .input { @apply w-full rounded-xl bg-neutral-900 border border-neutral-800 px-4 py-3 outline-none focus:border-orange-500; }
+  .btn { @apply rounded-xl bg-orange-500 text-black font-bold px-4 py-3 active:scale-[.98] disabled:opacity-50; }
+  .btn-ghost { @apply rounded-xl border border-neutral-700 px-4 py-2 font-semibold active:scale-[.98]; }
+  .card { @apply rounded-2xl bg-neutral-900 border border-neutral-800; }
+}
+.no-scrollbar::-webkit-scrollbar{display:none} .no-scrollbar{scrollbar-width:none}
