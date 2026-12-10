@@ -1,5 +1,8 @@
 "use client";
 import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import { createClient } from "@/lib/supabase/client";
+import { uploadPhoto } from "@/lib/photos-client";
 import { TIERS, TIER_STYLE, type Tier } from "@/lib/tiers";
 import { rate, setWant } from "./actions";
 
@@ -9,7 +12,9 @@ export default function RateForm({ id, myTier, myNote, wanted }: { id: string; m
   const [askRemove, setAskRemove] = useState(false);
   const [pending, start] = useTransition();
   const [err, setErr] = useState("");
-  const dirty = tier !== myTier || (note || "") !== (myNote || "");
+  const [file, setFile] = useState<File | null>(null);
+  const router = useRouter();
+  const dirty = tier !== myTier || (note || "") !== (myNote || "") || !!file;
 
   function save() {
     if (!tier) return;
@@ -17,6 +22,14 @@ export default function RateForm({ id, myTier, myNote, wanted }: { id: string; m
     start(async () => {
       try {
         await rate(id, tier, note);
+        if (file) {
+          const supabase = createClient();
+          const photo_path = await uploadPhoto(supabase, file);
+          const { error } = await supabase.from("restaurant_photos").insert({ restaurant_id: id, photo_path });
+          if (error) throw new Error(error.message);
+          setFile(null);
+          router.refresh();
+        }
         setErr("");
         if (first && wanted) setAskRemove(true);
       } catch (e) { setErr((e as Error).message); }
@@ -40,6 +53,10 @@ export default function RateForm({ id, myTier, myNote, wanted }: { id: string; m
         ))}
       </div>
       <input value={note} onChange={(e) => setNote(e.target.value)} maxLength={140} placeholder='One-line note (optional), e.g. "get the lamb shank"' className="input text-sm" />
+      <label className="block text-sm text-neutral-400">
+        📷 {file ? file.name : "Add a photo (optional)"}
+        <input type="file" accept="image/*" className="hidden" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
+      </label>
       <button onClick={save} disabled={!tier || !dirty || pending} className="btn w-full">
         {pending ? "Saving…" : myTier ? "Update" : "Save my tier"}
       </button>

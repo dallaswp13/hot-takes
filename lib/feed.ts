@@ -6,6 +6,7 @@ type Row = { id: string; actor_id: string; type: string; restaurant_id: string |
 
 export type FeedItem = {
   key: string;
+  actorId: string;
   actor: string;
   type: string;
   when: string;
@@ -51,7 +52,7 @@ export async function loadFeed(supabase: SupabaseClient, me: string, places: Res
       continue;
     }
     if (prev && prev.type === r.type && prev.actor === r.actor_id && prev.links.some((l) => l.href === link!.href)) continue; // re-rates etc.
-    items.push({ key: r.id, actor: r.actor_id, type: r.type, when: r.created_at, links: [link] });
+    items.push({ key: r.id, actorId: r.actor_id, actor: r.actor_id, type: r.type, when: r.created_at, links: [link] });
   }
   return items.slice(0, 40).map((i) => ({ ...i, actor: i.actor === me ? "You" : names[i.actor] ?? "Someone" }));
 }

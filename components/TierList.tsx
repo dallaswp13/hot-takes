@@ -2,13 +2,15 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { TIERS, TIER_STYLE, type Tier } from "@/lib/tiers";
-import { photoSrc, type RestaurantView } from "@/lib/data";
+import type { RestaurantView } from "@/lib/data";
+import type { Person } from "@/lib/people";
+import { AvatarStack } from "./Avatar";
 
 type Mode = "group" | "mine" | "want";
 type Filter = "all" | "notBeen" | "nobody";
 
 function Thumb({ r }: { r: RestaurantView }) {
-  const src = photoSrc(r.photo_name, 200);
+  const src = r.photo;
   return (
     <Link href={`/r/${r.id}`} className="relative w-20 shrink-0 text-center">
       <div className="w-20 h-20 rounded-xl bg-neutral-800 overflow-hidden">
@@ -21,7 +23,7 @@ function Thumb({ r }: { r: RestaurantView }) {
   );
 }
 
-export default function TierList({ items }: { items: RestaurantView[] }) {
+export default function TierList({ items, people }: { items: RestaurantView[]; people: Record<string, Person> }) {
   const [mode, setMode] = useState<Mode>("group");
   const [filter, setFilter] = useState<Filter>("all");
   const [hood, setHood] = useState("");
@@ -60,7 +62,7 @@ export default function TierList({ items }: { items: RestaurantView[] }) {
       )}
 
       {mode === "want" ? (
-        <WantView items={items} />
+        <WantView items={items} people={people} />
       ) : (
         <>
           <div className="card overflow-hidden">
@@ -96,7 +98,7 @@ export default function TierList({ items }: { items: RestaurantView[] }) {
   );
 }
 
-function WantView({ items }: { items: RestaurantView[] }) {
+function WantView({ items, people }: { items: RestaurantView[]; people: Record<string, Person> }) {
   const list = items.filter((r) => r.wantCount > 0).sort((a, b) => b.wantCount - a.wantCount);
   if (!list.length) return <p className="text-center text-neutral-400 py-8">Tap ♡ on a restaurant to add it to your list.</p>;
   return (
@@ -106,7 +108,10 @@ function WantView({ items }: { items: RestaurantView[] }) {
           <div className="flex justify-between items-center px-4 py-3 gap-3">
             <Link href={`/r/${r.id}`} className="flex-1 min-w-0">
               <span className="font-medium block truncate">{r.name}</span>
-              <span className={`text-xs ${r.wanted ? "text-orange-400" : "text-neutral-400"}`}>{r.wantCount} of you{r.wanted ? " · incl. you" : ""}</span>
+              <span className="flex items-center gap-2 mt-1">
+                <AvatarStack people={r.wanters.map((u) => people[u])} size={22} />
+                <span className={`text-xs ${r.wanted ? "text-orange-400" : "text-neutral-400"}`}>{r.wantCount} of you</span>
+              </span>
             </Link>
             <Link href={`/hang/new?r=${r.id}`} className="btn-ghost text-xs shrink-0">Plan</Link>
           </div>

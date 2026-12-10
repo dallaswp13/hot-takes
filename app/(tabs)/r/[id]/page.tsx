@@ -2,8 +2,11 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getMe } from "@/lib/supabase/server";
 import { photoSrc, type RatingRow, type Restaurant } from "@/lib/data";
+import { signPhotos } from "@/lib/photos-server";
+import { loadPeople } from "@/lib/people";
 import { groupTier, tierGap } from "@/lib/tiers";
 import TierBadge from "@/components/TierBadge";
+import Avatar, { AvatarStack } from "@/components/Avatar";
 import RateForm from "./RateForm";
 
 export const dynamic = "force-dynamic";
@@ -12,30 +15,33 @@ export default async function RestaurantPage({ params }: { params: Promise<{ id:
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/.test(id)) notFound();
   const { supabase, user } = await getMe();
-  const [{ data: r }, { data: ratings }, { data: counts }, { data: profiles }, { data: wants }] = await Promise.all([
+  const me = user!.id;
+  const [{ data: r }, { data: ratings }, { data: counts }, people, { data: wants }, { data: ph }] = await Promise.all([
     supabase.from("restaurants").select("*").eq("id", id).maybeSingle(),
     supabase.from("ratings").select("user_id,restaurant_id,tier,note,updated_at").eq("restaurant_id", id),
     supabase.rpc("rating_counts"),
-    supabase.from("profiles").select("id,name"),
+    loadPeople(supabase, me),
     supabase.from("want_to_go").select("user_id").eq("restaurant_id", id),
+    supabase.from("restaurant_photos").select("id,user_id,photo_path,created_at").eq("restaurant_id", id).order("created_at", { ascending: false }),
   ]);
   if (!r) notFound();
   const rest = r as Restaurant;
   const list = (ratings ?? []) as RatingRow[];
-  const mine = list.find((x) => x.user_id === user!.id) ?? null;
+  const mine = list.find((x) => x.user_id === me) ?? null;
   const count = Number(((counts ?? []) as { restaurant_id: string; n: number }[]).find((c) => c.restaurant_id === id)?.n ?? 0);
   const g = mine ? groupTier(list.map((x) => x.tier)) : null;
-  const names = new Map(((profiles ?? []) as { id: string; name: string }[]).map((p) => [p.id, p.name]));
   const wantIds = ((wants ?? []) as { user_id: string }[]).map((w) => w.user_id);
-  const src = photoSrc(rest.photo_name, 1200);
+  const photos = (ph ?? []) as { id: string; user_id: string; photo_path: string; created_at: string }[];
+  const urls = await signPhotos(supabase, photos.map((p) => p.photo_path));
+  const hero = (photos[0] && urls.get(photos[0].photo_path)) || photoSrc(rest.photo_name, 1200);
 
   return (
     <div className="space-y-4">
       <Link href="/eat" className="text-sm text-neutral-400">← Eat</Link>
       <div className="card overflow-hidden">
-        {src && (
+        {hero && (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={src} alt="" className="w-full h-48 object-cover" />
+          <img src={hero} alt="" className="w-full h-48 object-cover" />
         )}
         <div className="p-4 flex gap-4 items-start">
           <div className="flex-1 min-w-0">
@@ -54,7 +60,7 @@ export default async function RestaurantPage({ params }: { params: Promise<{ id:
         </div>
       </div>
 
-      <RateForm id={id} myTier={mine?.tier ?? null} myNote={mine?.note ?? null} wanted={wantIds.includes(user!.id)} />
+      <RateForm id={id} myTier={mine?.tier ?? null} myNote={mine?.note ?? null} wanted={wantIds.includes(me)} />
 
       <Link href={`/hang/new?r=${id}`} className="btn-ghost block text-center py-3">🗓 Plan a hang here</Link>
 
@@ -70,9 +76,10 @@ export default async function RestaurantPage({ params }: { params: Promise<{ id:
               <li key={x.user_id} className="flex gap-3 items-start">
                 <TierBadge tier={x.tier} />
                 <div className="min-w-0">
-                  <div className="font-semibold">
-                    {x.user_id === user!.id ? "You" : names.get(x.user_id) ?? "Someone"}
-                    {g && tierGap(x.tier, g) >= 2 && <span className="ml-2 text-xs text-orange-400">🔥 hot take</span>}
+                  <div className="font-semibold flex items-center gap-2">
+                    <Avatar person={people[x.user_id]} size={20} />
+                    {people[x.user_id]?.name ?? "Someone"}
+                    {g && tierGap(x.tier, g) >= 2 && <span className="text-xs text-orange-400">🔥 hot take</span>}
                   </div>
                   {x.note && <p className="text-sm text-neutral-300">“{x.note}”</p>}
                 </div>
@@ -82,9 +89,24 @@ export default async function RestaurantPage({ params }: { params: Promise<{ id:
         )}
       </section>
 
+      {photos.length > 0 && (
+        <section className="card p-4">
+          <h2 className="font-bold mb-3">Group photos</h2>
+          <div className="grid grid-cols-3 gap-2">
+            {photos.map((p) => urls.get(p.photo_path) && (
+              <a key={p.id} href={urls.get(p.photo_path)} target="_blank" rel="noreferrer" className="relative">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={urls.get(p.photo_path)} alt="" loading="lazy" className="aspect-square w-full object-cover rounded-xl" />
+                <span className="absolute bottom-1 left-1"><Avatar person={people[p.user_id]} size={18} /></span>
+              </a>
+            ))}
+          </div>
+        </section>
+      )}
+
       {wantIds.length > 0 && (
-        <p className="text-sm text-neutral-400 text-center">
-          ♥ {wantIds.map((u) => (u === user!.id ? "You" : names.get(u) ?? "Someone")).join(", ")} want to go
+        <p className="text-sm text-neutral-400 flex items-center justify-center gap-2">
+          <AvatarStack people={wantIds.map((u) => people[u])} size={22} /> want to go
         </p>
       )}
     </div>

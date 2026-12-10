@@ -3,6 +3,9 @@ import { notFound } from "next/navigation";
 import { getMe } from "@/lib/supabase/server";
 import { loadHangs, fmtWhen } from "@/lib/hangs";
 import HangVoting from "./HangVoting";
+import LiveRefresh from "@/components/LiveRefresh";
+import { AvatarStack } from "@/components/Avatar";
+import { loadPeople } from "@/lib/people";
 
 export const dynamic = "force-dynamic";
 
@@ -12,12 +15,13 @@ export default async function HangPage({ params }: { params: Promise<{ id: strin
   const { supabase, user } = await getMe();
   const [hang] = await loadHangs(supabase, { id });
   if (!hang) notFound();
-  const { data: ps } = await supabase.from("profiles").select("id,name");
-  const names = Object.fromEntries(((ps ?? []) as { id: string; name: string }[]).map((p) => [p.id, p.id === user!.id ? "You" : p.name]));
+  const people = await loadPeople(supabase, user!.id);
+  const names = Object.fromEntries(Object.values(people).map((p) => [p.id, p.name]));
   const past = hang.locked ? new Date(hang.locked.starts_at).getTime() < Date.now() : false;
 
   return (
     <div className="space-y-4">
+      <LiveRefresh tables={["hangs", "hang_votes"]} />
       <Link href="/home" className="text-sm text-neutral-400">← Home</Link>
       <div>
         <p className="text-sm text-neutral-400">{names[hang.organizer_id] ?? "Someone"} {hang.organizer_id === user!.id ? "are" : "is"} planning</p>
@@ -32,7 +36,10 @@ export default async function HangPage({ params }: { params: Promise<{ id: strin
             <div className="card p-4 border-orange-500/50">
               <div className="text-xs font-bold text-orange-400 uppercase tracking-wide">{past ? "Happened" : "Locked in"}</div>
               <div className="text-xl font-black mt-1">{fmtWhen(hang.locked.starts_at)}</div>
-              <div className="text-sm text-neutral-400 mt-1">Going: {hang.locked.voters.map((v) => names[v] ?? "Someone").join(", ") || "nobody yet"}</div>
+              <div className="flex items-center gap-2 mt-2">
+                <AvatarStack people={hang.locked.voters.map((v) => people[v])} size={24} />
+                <span className="text-sm text-neutral-400">{hang.locked.voters.map((v) => names[v] ?? "Someone").join(", ") || "Nobody yet"}</span>
+              </div>
             </div>
           )}
           <HangVoting hang={hang} me={user!.id} names={names} isOrganizer={hang.organizer_id === user!.id} />

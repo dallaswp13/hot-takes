@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { groupTier, tierGap, type Tier } from "./tiers";
+import { signPhotos } from "./photos-server";
 
 export type Restaurant = {
   id: string;
@@ -26,15 +27,21 @@ export type RestaurantView = Restaurant & {
   hotTakes: number; // people 2+ steps from the group (only once you've rated)
   wanted: boolean;
   wantCount: number;
+  wanters: string[];
+  photo: string | null; // newest group photo, else Google's
 };
 
 export async function loadRestaurants(supabase: SupabaseClient, me: string): Promise<RestaurantView[]> {
-  const [{ data: rs }, { data: ratings }, { data: counts }, { data: wants }] = await Promise.all([
+  const [{ data: rs }, { data: ratings }, { data: counts }, { data: wants }, { data: photos }] = await Promise.all([
     supabase.from("restaurants").select("*").order("created_at", { ascending: false }),
     supabase.from("ratings").select("user_id,restaurant_id,tier,note,updated_at"), // RLS: only unlocked rows
     supabase.rpc("rating_counts"),
     supabase.from("want_to_go").select("user_id,restaurant_id"),
+    supabase.from("restaurant_photos").select("restaurant_id,photo_path").order("created_at", { ascending: false }),
   ]);
+  const latestPhoto = new Map<string, string>();
+  for (const p of (photos ?? []) as { restaurant_id: string; photo_path: string }[]) if (!latestPhoto.has(p.restaurant_id)) latestPhoto.set(p.restaurant_id, p.photo_path);
+  const signed = await signPhotos(supabase, [...latestPhoto.values()]);
   const byPlace = new Map<string, RatingRow[]>();
   for (const r of (ratings ?? []) as RatingRow[]) {
     const list = byPlace.get(r.restaurant_id) ?? [];
@@ -57,6 +64,8 @@ export async function loadRestaurants(supabase: SupabaseClient, me: string): Pro
       hotTakes: g ? list.filter((x) => tierGap(x.tier, g) >= 2).length : 0,
       wanted: wantRows.some((w) => w.restaurant_id === r.id && w.user_id === me),
       wantCount: wantRows.filter((w) => w.restaurant_id === r.id).length,
+      wanters: wantRows.filter((w) => w.restaurant_id === r.id).map((w) => w.user_id),
+      photo: (latestPhoto.has(r.id) ? signed.get(latestPhoto.get(r.id)!) : null) ?? photoSrc(r.photo_name, 400),
     };
   });
 }

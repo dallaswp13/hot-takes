@@ -1,5 +1,7 @@
 import Link from "next/link";
 import TierBadge from "./TierBadge";
+import Avatar from "./Avatar";
+import type { Person } from "@/lib/people";
 import type { FeedItem } from "@/lib/feed";
 
 const VERB: Record<string, [string, string]> = {
@@ -20,7 +22,7 @@ function ago(iso: string) {
   return new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "America/Los_Angeles" });
 }
 
-export default function Feed({ items }: { items: FeedItem[] }) {
+export default function Feed({ items, people }: { items: FeedItem[]; people: Record<string, Person> }) {
   if (!items.length) return <p className="text-neutral-500 text-sm">Nothing yet. Rate a place or post a recipe to get it going.</p>;
   return (
     <ul className="card divide-y divide-neutral-800">
@@ -29,7 +31,10 @@ export default function Feed({ items }: { items: FeedItem[] }) {
         const many = i.links.length > 1;
         return (
           <li key={i.key} className="px-4 py-3 flex gap-3">
-            <span className="text-lg leading-6">{ICON[i.type]}</span>
+            <span className="relative shrink-0">
+              <Avatar person={people[i.actorId]} size={32} />
+              <span className="absolute -bottom-1 -right-1 text-xs">{ICON[i.type]}</span>
+            </span>
             <div className="flex-1 min-w-0 text-sm">
               <div>
                 <b>{i.actor}</b> {verb.replace("wants", i.actor === "You" ? "want" : "wants")} {many ? <>{i.links.length} {noun}</> : <Link href={i.links[0].href} className="font-semibold text-orange-300">{i.links[0].label}</Link>}
