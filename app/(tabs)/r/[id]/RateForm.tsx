@@ -14,6 +14,12 @@ export default function RateForm({ id, myTier, myNote, wanted }: { id: string; m
   const [err, setErr] = useState("");
   const [file, setFile] = useState<File | null>(null);
   const router = useRouter();
+  const [want, setWantLocal] = useState(wanted);
+  function toggleWant() {
+    const next = !want;
+    setWantLocal(next); // feels instant; the server catches up
+    setWant(id, next).catch(() => setWantLocal(!next));
+  }
   const dirty = tier !== myTier || (note || "") !== (myNote || "") || !!file;
 
   function save() {
@@ -31,17 +37,19 @@ export default function RateForm({ id, myTier, myNote, wanted }: { id: string; m
           router.refresh();
         }
         setErr("");
-        if (first && wanted) setAskRemove(true);
+        if (first && want) setAskRemove(true);
       } catch (e) { setErr((e as Error).message); }
     });
   }
 
   return (
     <div className="card p-4 space-y-3">
-      <div className="flex justify-between items-center">
+      <div className="flex justify-between items-center gap-3">
         <h2 className="font-bold">{myTier ? "Your tier" : "Rate it"}</h2>
-        <button onClick={() => start(() => setWant(id, !wanted))} className={`text-sm ${wanted ? "text-orange-400" : "text-neutral-400"}`}>
-          {wanted ? "♥ Want to go" : "♡ Want to go"}
+        <button onClick={toggleWant} aria-pressed={want}
+          className={`flex items-center gap-2 rounded-full px-4 min-h-11 font-semibold border transition active:scale-95 ${want ? "bg-orange-500/15 border-orange-500 text-orange-400" : "border-neutral-700 text-neutral-300"}`}>
+          <span className="text-2xl leading-none">{want ? "♥" : "♡"}</span>
+          <span className="text-sm">Want to go</span>
         </button>
       </div>
       <div className="grid grid-cols-6 gap-2">
@@ -66,7 +74,7 @@ export default function RateForm({ id, myTier, myNote, wanted }: { id: string; m
           <span>Remove from want-to-go?</span>
           <span className="flex gap-2">
             <button className="btn-ghost text-xs" onClick={() => setAskRemove(false)}>Keep</button>
-            <button className="btn text-xs py-2" onClick={() => start(async () => { await setWant(id, false); setAskRemove(false); })}>Remove</button>
+            <button className="btn text-xs py-2" onClick={() => start(async () => { setWantLocal(false); await setWant(id, false); setAskRemove(false); })}>Remove</button>
           </span>
         </div>
       )}

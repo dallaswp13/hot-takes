@@ -19,7 +19,9 @@ export async function proxy(request: NextRequest) {
       },
     },
   );
-  const { data: { user } } = await supabase.auth.getUser();
+  // Local JWT check (refreshes the cookie when needed) instead of a round trip to Supabase Auth.
+  const { data } = await supabase.auth.getClaims();
+  const user = data?.claims?.sub ?? null;
   const path = request.nextUrl.pathname;
   if (!user && !PUBLIC.some((p) => path.startsWith(p)) && !path.startsWith("/api")) {
     const url = request.nextUrl.clone();
