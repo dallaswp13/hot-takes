@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 export default async function Cook() {
   const { supabase, user } = await getMe();
   const [{ data: rs }, { data: ms }, { data: ps }] = await Promise.all([
-    supabase.from("recipes").select("id,author_id,title,tags,time_min,author_verdict,photo_path,created_at").order("created_at", { ascending: false }),
+    supabase.from("recipes").select("id,author_id,title,tags,time_min,time_max,author_verdict,photo_path,created_at").order("created_at", { ascending: false }),
     supabase.from("recipe_makes").select("recipe_id,user_id,verdict"),
     supabase.from("profiles").select("id,name"),
   ]);
@@ -25,6 +25,7 @@ export default async function Cook() {
       title: r.title,
       tags: r.tags,
       time_min: r.time_min,
+      time_max: r.time_max,
       author: r.author_id === user!.id ? "You" : names.get(r.author_id) ?? "Someone",
       photo: r.photo_path ? urls.get(r.photo_path) ?? null : null,
       madeBy: mk.length,

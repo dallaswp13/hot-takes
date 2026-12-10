@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { fmtTime } from "@/lib/recipes";
 
 export type RecipeCard = {
-  id: string; title: string; tags: string[]; time_min: number | null; author: string; photo: string | null;
+  id: string; title: string; tags: string[]; time_min: number | null; time_max: number | null; author: string; photo: string | null;
   madeBy: number; perfect: number; allPerfect: boolean; madeByMe: boolean;
 };
 
@@ -41,7 +41,7 @@ export default function RecipeGrid({ cards }: { cards: RecipeCard[] }) {
             </div>
             <div className="p-3">
               <div className="font-bold leading-tight line-clamp-2">{c.title}</div>
-              <div className="text-xs text-neutral-400 mt-1">{c.author}{c.time_min ? ` · ${fmtTime(c.time_min)}` : ""}</div>
+              <div className="text-xs text-neutral-400 mt-1">{c.author}{c.time_min ? ` · ${fmtTime(c.time_min, c.time_max)}` : ""}</div>
               <div className="text-xs text-neutral-500 mt-0.5">{c.madeBy ? `Made by ${c.madeBy} · ${c.perfect} say perfect` : "Nobody's made it yet"}</div>
             </div>
           </Link>

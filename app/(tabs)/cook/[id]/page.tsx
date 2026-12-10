@@ -3,7 +3,7 @@ import BackLink from "@/components/BackLink";
 import { notFound } from "next/navigation";
 import { getMe } from "@/lib/supabase/server";
 import { signPhotos } from "@/lib/photos-server";
-import { fmtTime, VERDICT_LABEL, type Make, type Recipe } from "@/lib/recipes";
+import { fmtServings, fmtTime, VERDICT_LABEL, type Make, type Recipe } from "@/lib/recipes";
 import MadeThisForm from "./MadeThisForm";
 import CommentForm from "./CommentForm";
 import DeleteButton from "./DeleteButton";
@@ -31,7 +31,7 @@ export default async function RecipePage({ params }: { params: Promise<{ id: str
   const urls = await signPhotos(supabase, [recipe.photo_path, ...makes.map((m) => m.photo_path)]);
   const isAuthor = recipe.author_id === user!.id;
   const perfect = makes.filter((m) => m.verdict === "perfect").length;
-  const meta = [recipe.servings ? `Serves ${recipe.servings}` : null, fmtTime(recipe.time_min)].filter(Boolean).join(" · ");
+  const meta = [fmtServings(recipe.servings, recipe.servings_max), fmtTime(recipe.time_min, recipe.time_max)].filter(Boolean).join(" · ");
 
   return (
     <div className="space-y-4">
