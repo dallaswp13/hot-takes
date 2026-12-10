@@ -103,12 +103,13 @@ function WantView({ items }: { items: RestaurantView[] }) {
     <ul className="card divide-y divide-neutral-800">
       {list.map((r) => (
         <li key={r.id}>
-          <Link href={`/r/${r.id}`} className="flex justify-between items-center px-4 py-3">
-            <span className="font-medium">{r.name}</span>
-            <span className={`text-sm ${r.wanted ? "text-orange-400" : "text-neutral-400"}`}>
-              {r.wantCount} of you{r.wanted ? " · incl. you" : ""}
-            </span>
-          </Link>
+          <div className="flex justify-between items-center px-4 py-3 gap-3">
+            <Link href={`/r/${r.id}`} className="flex-1 min-w-0">
+              <span className="font-medium block truncate">{r.name}</span>
+              <span className={`text-xs ${r.wanted ? "text-orange-400" : "text-neutral-400"}`}>{r.wantCount} of you{r.wanted ? " · incl. you" : ""}</span>
+            </Link>
+            <Link href={`/hang/new?r=${r.id}`} className="btn-ghost text-xs shrink-0">Plan</Link>
+          </div>
         </li>
       ))}
     </ul>

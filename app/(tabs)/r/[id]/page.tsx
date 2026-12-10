@@ -56,6 +56,8 @@ export default async function RestaurantPage({ params }: { params: Promise<{ id:
 
       <RateForm id={id} myTier={mine?.tier ?? null} myNote={mine?.note ?? null} wanted={wantIds.includes(user!.id)} />
 
+      <Link href={`/hang/new?r=${id}`} className="btn-ghost block text-center py-3">🗓 Plan a hang here</Link>
+
       <section className="card p-4">
         <h2 className="font-bold mb-3">Everyone&apos;s tiers</h2>
         {!mine ? (

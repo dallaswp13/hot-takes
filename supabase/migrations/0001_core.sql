@@ -104,6 +104,4 @@ create policy "add own want" on public.want_to_go for insert to authenticated wi
 create policy "remove own want" on public.want_to_go for delete to authenticated using (user_id = auth.uid());
 
 revoke all on all tables in schema public from anon;
-revoke execute on function public.is_member(), public.has_rated(uuid) from public, anon;
-grant execute on function public.is_member(), public.has_rated(uuid) to authenticated;
 -- then: insert into public.group_settings (join_code) values ('<code>');
