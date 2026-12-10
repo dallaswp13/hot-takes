@@ -6,7 +6,7 @@ export const metadata: Metadata = {
   description: "Beach Long's food tier list",
   manifest: "/manifest.webmanifest",
   appleWebApp: { capable: true, title: "Hot Takes", statusBarStyle: "black-translucent" },
-  icons: { icon: "/icon-192.png", apple: "/apple-touch-icon.png" },
+  icons: { icon: [{ url: "/icon.svg", type: "image/svg+xml" }, { url: "/icon-192.png?v=2", sizes: "192x192" }], apple: "/apple-touch-icon.png?v=2" },
 };
 
 export const viewport: Viewport = { themeColor: "#0b0b0c", width: "device-width", initialScale: 1, viewportFit: "cover" };
