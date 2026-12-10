@@ -22,7 +22,10 @@ export async function loadFeed(supabase: SupabaseClient, me: string, places: Res
     supabase.from("ratings").select("user_id,restaurant_id,tier"), // RLS: only places I've rated
     supabase.from("recipes").select("id,title"),
   ]);
-  const rows = (act ?? []) as Row[];
+  const all = (act ?? []) as Row[];
+  // "Added X" is noise when the same person also rated X that day: keep just the rating.
+  const rated = new Set(all.filter((r) => r.type === "rating").map((r) => `${r.actor_id}|${r.restaurant_id}|${day(r.created_at)}`));
+  const rows = all.filter((r) => !(r.type === "restaurant_added" && rated.has(`${r.actor_id}|${r.restaurant_id}|${day(r.created_at)}`)));
   const byPlace = new Map(places.map((p) => [p.id, p]));
   const visible = (rs ?? []) as Pick<RatingRow, "user_id" | "restaurant_id" | "tier">[];
   const recipeTitle = new Map(((recipes ?? []) as { id: string; title: string }[]).map((r) => [r.id, r.title]));
