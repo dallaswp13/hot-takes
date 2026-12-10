@@ -14,7 +14,11 @@ export const viewport: Viewport = { themeColor: "#0b0b0c", width: "device-width"
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body>
+        {/* Solid strip under the iPhone status bar so scrolling content never slides beneath the clock. */}
+        <div aria-hidden className="fixed top-0 inset-x-0 z-50 bg-[#0b0b0c]" style={{ height: "env(safe-area-inset-top)" }} />
+        {children}
+      </body>
     </html>
   );
 }

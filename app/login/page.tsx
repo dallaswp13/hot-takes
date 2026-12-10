@@ -32,7 +32,7 @@ export default function Login() {
   }
 
   return (
-    <main className="min-h-dvh flex flex-col justify-center px-6 max-w-sm mx-auto">
+    <main className="min-h-dvh flex flex-col justify-center px-6 pt-[env(safe-area-inset-top)] max-w-sm mx-auto">
       <h1 className="text-4xl font-black tracking-tight">Hot Takes</h1>
       <p className="text-neutral-400 mt-1 mb-8">Beach Long&apos;s food tier list.</p>
       {!sent ? (

@@ -18,7 +18,7 @@ export default async function Join({ searchParams }: { searchParams: Promise<{ e
   if (profile) redirect("/eat");
   const { error } = await searchParams;
   return (
-    <main className="min-h-dvh flex flex-col justify-center px-6 max-w-sm mx-auto">
+    <main className="min-h-dvh flex flex-col justify-center px-6 pt-[env(safe-area-inset-top)] max-w-sm mx-auto">
       <h1 className="text-3xl font-black">Join the group</h1>
       <p className="text-neutral-400 mt-1 mb-6">Ask the chat for the group code.</p>
       <form action={join} className="space-y-3">
