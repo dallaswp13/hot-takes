@@ -15,6 +15,7 @@ export type Recipe = {
   secret_note: string | null;
   author_verdict: Verdict;
   photo_path: string | null;
+  source_url: string | null;
   created_at: string;
 };
 

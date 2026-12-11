@@ -48,6 +48,11 @@ export default async function RecipePage({ params }: { params: Promise<{ id: str
         <div className="p-4 space-y-2">
           <h1 className="text-2xl font-black leading-tight">{recipe.title}</h1>
           <p className="text-sm text-neutral-400">by {who(recipe.author_id)}{meta ? ` · ${meta}` : ""}</p>
+          {recipe.source_url && (
+            <a href={recipe.source_url} target="_blank" rel="noreferrer" className="inline-block text-sm text-orange-400">
+              Original on {(() => { try { return new URL(recipe.source_url).hostname.replace(/^www\./, ""); } catch { return "the web"; } })()} ↗
+            </a>
+          )}
           <div className="flex flex-wrap gap-2 text-xs">
             <span className={`px-2 py-1 rounded-full ${recipe.author_verdict === "perfect" ? "bg-green-500/15 text-green-400" : "bg-yellow-500/15 text-yellow-300"}`}>
               Author: {VERDICT_LABEL[recipe.author_verdict]}

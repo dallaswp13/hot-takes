@@ -1,27 +1,51 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { uploadPhoto } from "@/lib/photos-client";
 import { VERDICT_LABEL, parseRange, rangeText, type Recipe, type Verdict } from "@/lib/recipes";
+import type { RecipeDraft } from "@/lib/recipe-import";
 
 const lines = (s: string) => s.split("\n").map((l) => l.replace(/^\s*(\d+[.)]|[-*•])\s*/, "").trim()).filter(Boolean);
 
-export default function RecipeForm({ initial, photoUrl }: { initial?: Recipe; photoUrl?: string | null }) {
+export default function RecipeForm({ initial, photoUrl, draft }: { initial?: Recipe; photoUrl?: string | null; draft?: RecipeDraft | null }) {
   const supabase = createClient();
   const router = useRouter();
-  const [title, setTitle] = useState(initial?.title ?? "");
-  const [ingredients, setIngredients] = useState(initial?.ingredients.join("\n") ?? "");
-  const [steps, setSteps] = useState(initial?.steps.join("\n") ?? "");
-  const [servings, setServings] = useState(rangeText(initial?.servings ?? null, initial?.servings_max ?? null));
-  const [time, setTime] = useState(rangeText(initial?.time_min ?? null, initial?.time_max ?? null));
-  const [tags, setTags] = useState(initial?.tags.join(", ") ?? "");
+  const src = initial ?? draft;
+  const [title, setTitle] = useState(src?.title ?? "");
+  const [ingredients, setIngredients] = useState(src?.ingredients.join("\n") ?? "");
+  const [steps, setSteps] = useState(src?.steps.join("\n") ?? "");
+  const [servings, setServings] = useState(rangeText(src?.servings ?? null, src?.servings_max ?? null));
+  const [time, setTime] = useState(rangeText(src?.time_min ?? null, src?.time_max ?? null));
+  const [tags, setTags] = useState(src?.tags.join(", ") ?? "");
+  const [sourceUrl, setSourceUrl] = useState(src?.source_url ?? "");
   const [secret, setSecret] = useState(initial?.secret_note ?? "");
   const [verdict, setVerdict] = useState<Verdict | null>(initial?.author_verdict ?? null);
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(photoUrl ?? null);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
+
+  // An imported recipe brings its photo along: Paprika embeds it, recipe sites link to it.
+  useEffect(() => {
+    if (!draft || initial) return;
+    let cancelled = false;
+    (async () => {
+      let blob: Blob | null = null;
+      if (draft.photo_base64) {
+        const bin = atob(draft.photo_base64);
+        blob = new Blob([Uint8Array.from(bin, (c) => c.charCodeAt(0))], { type: "image/jpeg" });
+      } else if (draft.image_url) {
+        const res = await fetch(`/api/recipes/image?url=${encodeURIComponent(draft.image_url)}`).catch(() => null);
+        if (res?.ok) blob = await res.blob();
+      }
+      if (!blob || cancelled) return;
+      const f = new File([blob], "photo.jpg", { type: blob.type || "image/jpeg" });
+      setFile(f);
+      setPreview(URL.createObjectURL(f));
+    })();
+    return () => { cancelled = true; };
+  }, [draft, initial]);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -30,6 +54,8 @@ export default function RecipeForm({ initial, photoUrl }: { initial?: Recipe; ph
     const sv = parseRange(servings), tm = parseRange(time);
     if (sv === "bad") { setErr("Servings: a number or a range like 12-15."); return; }
     if (tm === "bad") { setErr("Time: minutes, or a range like 120-180."); return; }
+    const link = sourceUrl.trim();
+    if (link && !/^https?:\/\/\S+$/i.test(link)) { setErr("The original link should start with http:// or https://"); return; }
     setBusy(true); setErr("");
     try {
       const photo_path = file ? await uploadPhoto(supabase, file) : initial?.photo_path ?? null;
@@ -45,6 +71,7 @@ export default function RecipeForm({ initial, photoUrl }: { initial?: Recipe; ph
         secret_note: secret.trim() || null,
         author_verdict: verdict,
         photo_path,
+        source_url: link || null,
       };
       const res = initial
         ? await supabase.from("recipes").update(row).eq("id", initial.id).select("id").single()
@@ -86,6 +113,7 @@ export default function RecipeForm({ initial, photoUrl }: { initial?: Recipe; ph
         <textarea value={steps} onChange={(e) => setSteps(e.target.value)} rows={6} placeholder={"Brown the meat in a dutch oven.\nAdd the onion and cook until soft."} className="input" />
       </div>
       <input value={tags} onChange={(e) => setTags(e.target.value)} placeholder="Tags, comma separated (chili, weeknight)" className="input" />
+      <input value={sourceUrl} onChange={(e) => setSourceUrl(e.target.value)} type="url" inputMode="url" placeholder="Link to the original (optional)" className="input text-sm" />
       <textarea value={secret} onChange={(e) => setSecret(e.target.value)} rows={2} maxLength={500} placeholder="Secret note (optional): the thing that makes it" className="input" />
       <div>
         <div className="text-sm font-bold mb-2">Your verdict</div>
